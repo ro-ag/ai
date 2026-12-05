@@ -28,6 +28,7 @@ How to delegate so the main context stays small and cheap. Full inventory of wha
 8. **Worktree isolation** only when agents mutate files in parallel — it costs setup time and disk.
 9. **Workflow tool** (multi-agent orchestration, can spawn dozens of agents) only on explicit user opt-in: "use a workflow" / "ultracode". Division of labor: **subagents** for simple parallel fan-out (analyze N files), **workflows** for deterministic multi-stage programs needing checkpoints.
 10. **Post-mortem loop.** When an agent fails or misbehaves: ask it what went wrong and how to prevent it, then fold the insight into these rules or the relevant skill. Rules are living documents.
+11. **Rust build isolation.** Share Cargo's registry downloads only. Every repository and agent worktree uses its own default `<workspace>/target`; never point `build.target-dir` or `CARGO_TARGET_DIR` at a machine-wide or cross-worktree directory. Stop that worktree's Cargo/rustc processes before cleanup. Remove its target before deleting the worktree, and use `cargo sweep --maxsize 20GB <repo>` on persistent repositories only while their builds are idle.
 
 ## Token economics
 
